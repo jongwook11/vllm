@@ -732,6 +732,9 @@ async def benchmark(
             "errors": [output.error for output in outputs],
             "max_output_tokens_per_s": metrics.max_output_tokens_per_s,
             "max_concurrent_requests": metrics.max_concurrent_requests,
+            "start_datetime": [output.start_datetime for output in outputs],
+            "end_datetime": [output.end_datetime for output in outputs],
+            "latency": [output.latency for output in outputs]
         }
     else:
         result = {
@@ -1321,6 +1324,17 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
     # Merge with benchmark result
     result_json = {**result_json, **benchmark_result}
 
+    # Simple save_datiled field 
+    for field in [
+        "generated_texts",
+        "itls",
+        "errors",
+    ]:
+        if field in result_json:
+            del result_json[field]
+        if field in benchmark_result:
+            del benchmark_result[field]
+
     if not args.save_detailed:
         # Remove fields with too many data points
         for field in [
@@ -1330,6 +1344,8 @@ async def main_async(args: argparse.Namespace) -> dict[str, Any]:
                 "itls",
                 "generated_texts",
                 "errors",
+                "start_datetime",
+                "end_datetime"
         ]:
             if field in result_json:
                 del result_json[field]

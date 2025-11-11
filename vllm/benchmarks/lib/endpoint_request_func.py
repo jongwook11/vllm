@@ -14,6 +14,8 @@ from typing import Optional, Protocol, Union
 
 import aiohttp
 from tqdm.asyncio import tqdm
+from datetime import datetime, timezone
+
 
 AIOHTTP_TIMEOUT = aiohttp.ClientTimeout(total=6 * 60 * 60)
 
@@ -91,6 +93,8 @@ class RequestFuncOutput:
     prompt_len: int = 0
     error: str = ""
     start_time: float = 0.0
+    start_datetime: str = "",
+    end_datetime: str = ""
 
 
 class RequestFunc(Protocol):
@@ -153,6 +157,7 @@ async def async_request_openai_completions(
     generated_text = ""
     st = time.perf_counter()
     output.start_time = st
+    output.start_datetime = datetime.now(timezone.utc).isoformat()
     most_recent_timestamp = st
     try:
         async with session.post(url=api_url, json=payload,
@@ -212,6 +217,7 @@ async def async_request_openai_completions(
                         "This response will be marked as failed!")
                 output.generated_text = generated_text
                 output.latency = most_recent_timestamp - st
+                output.end_datetime = datetime.now(timezone.utc).isoformat()
             else:
                 output.error = response.reason or ""
                 output.success = False
